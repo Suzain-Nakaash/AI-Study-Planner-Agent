@@ -1,0 +1,33 @@
+# ============================================================
+# AI Study Planner Agent — Python Dependencies
+# ============================================================
+# Install with: pip install -r requirements.txt
+# ============================================================
+
+# ------ Core Framework ------
+fastapi>=0.115.0              # Modern async web framework
+uvicorn[standard]>=0.32.0     # ASGI server to run FastAPI
+
+# ------ AI & LangGraph ------
+openai>=1.50.0                # OpenAI API client (modern SDK)
+langgraph>=0.2.0              # Graph-based AI workflow orchestration
+langchain>=0.3.0              # LLM framework (used by LangGraph)
+langchain-openai>=0.2.0       # OpenAI integration for LangChain
+
+# ------ Database ------
+sqlalchemy>=2.0.0             # SQL toolkit and ORM
+aiosqlite>=0.20.0             # Async SQLite driver
+
+# ------ Data Validation ------
+pydantic>=2.0.0               # Data validation using Python type hints
+pydantic-settings>=2.0.0      # Settings management with .env support
+
+# ------ Environment ------
+python-dotenv>=1.0.0          # Load .env files
+
+# ------ Authentication ------
+python-jose[cryptography]>=3.3.0  # JWT token creation/verification
+passlib[bcrypt]>=1.7.0             # Password hashing with bcrypt
+
+# ------ Utilities ------
+python-multipart>=0.0.9       # Form data parsing (required for file uploads)
