@@ -1,24 +1,107 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { useThemeStore } from './store/useThemeStore';
+import { useAuthStore } from './store/useAuthStore';
+import { Toaster } from './components/ui/sonner';
 
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { MainLayout } from './components/layout/MainLayout';
-import { Dashboard } from './pages/Dashboard';
-import { StudyPlanner } from './pages/StudyPlanner';
-import { StudyPlanView } from './pages/StudyPlanView';
+// Layouts
+import { DashboardLayout } from './components/layouts/DashboardLayout';
+import { AuthLayout } from './components/layouts/AuthLayout';
+import { PublicLayout } from './components/layouts/PublicLayout';
+
+// Pages
+import Landing from './pages/Landing';
+import Login from './pages/Login';
+import Signup from './pages/Signup';
+import Dashboard from './pages/Dashboard';
+import StudyPlans from './pages/StudyPlans';
+import Tasks from './pages/Tasks';
+import Subjects from './pages/Subjects';
+import Analytics from './pages/Analytics';
+import AIAssistant from './pages/AIAssistant';
+import Settings from './pages/Settings';
+import NotFound from './pages/NotFound';
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
+
+function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const { isAuthenticated, isLoading } = useAuthStore();
+
+  if (isLoading) {
+    return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return <>{children}</>;
+}
 
 function App() {
+  const { theme } = useThemeStore();
+  const { setLoading } = useAuthStore();
+
+  useEffect(() => {
+    // Apply theme
+    const root = window.document.documentElement;
+    root.classList.remove('light', 'dark');
+
+    if (theme === 'system') {
+      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      root.classList.add(systemTheme);
+    } else {
+      root.classList.add(theme);
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    // Simulate initial auth check
+    setTimeout(() => {
+      setLoading(false);
+    }, 500);
+  }, [setLoading]);
+
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<MainLayout />}>
-          <Route index element={<Dashboard />} />
-          <Route path="planner" element={<StudyPlanner />} />
-          <Route path="plan" element={<StudyPlanView />} />
-          <Route path="progress" element={<div className="p-8"><h1 className="text-2xl text-white">Progress Tracker (Coming Soon)</h1></div>} />
-          <Route path="insights" element={<div className="p-8"><h1 className="text-2xl text-white">AI Insights (Coming Soon)</h1></div>} />
-          <Route path="settings" element={<div className="p-8"><h1 className="text-2xl text-white">Settings (Coming Soon)</h1></div>} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
+        <Routes>
+          {/* Public Routes */}
+          <Route element={<PublicLayout />}>
+            <Route path="/" element={<Landing />} />
+          </Route>
+
+          {/* Auth Routes */}
+          <Route element={<AuthLayout />}>
+            <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<Signup />} />
+          </Route>
+
+          {/* Protected Routes */}
+          <Route element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/study-plans" element={<StudyPlans />} />
+            <Route path="/tasks" element={<Tasks />} />
+            <Route path="/subjects" element={<Subjects />} />
+            <Route path="/analytics" element={<Analytics />} />
+            <Route path="/assistant" element={<AIAssistant />} />
+            <Route path="/settings" element={<Settings />} />
+          </Route>
+
+          {/* 404 */}
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </BrowserRouter>
+      <Toaster />
+    </QueryClientProvider>
   );
 }
 
