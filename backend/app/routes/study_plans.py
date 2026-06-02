@@ -61,7 +61,7 @@ async def generate_study_plan(
 ):
     """
     Generate a new study plan using the AI agent.
-    
+
     This endpoint triggers the complete LangGraph workflow:
     1. Generate syllabus topics for each subject
     2. Create an optimized day-by-day schedule
@@ -69,15 +69,15 @@ async def generate_study_plan(
     4. Route to recovery or revision path
     5. Generate AI insights and recommendations
     6. Apply final schedule adjustments
-    
+
     The entire workflow runs asynchronously and typically
     takes 15-30 seconds depending on the number of subjects.
-    
+
     Authentication is OPTIONAL — unauthenticated users can
     still generate plans, but they won't be linked to an account.
     """
     logger.info(f"📝 Generating study plan: {request.exam_name}")
-    
+
     try:
         service = StudyPlanService(db)
         plan = await service.create_plan(
@@ -111,7 +111,7 @@ async def get_all_plans(
 ):
     """
     List all study plans.
-    
+
     Supports optional filtering by user_id query parameter:
         GET /api/plans?user_id=1
     """
@@ -136,7 +136,7 @@ async def get_plan_by_id(
 ):
     """
     Get a single study plan by its ID.
-    
+
     Returns 404 if the plan doesn't exist.
     """
     service = StudyPlanService(db)
@@ -166,7 +166,7 @@ async def regenerate_schedule(
 ):
     """
     Regenerate the schedule for an existing plan.
-    
+
     This re-runs the full AI workflow but with current progress data,
     allowing the schedule to adapt to the student's actual performance.
     Useful when:
@@ -175,7 +175,7 @@ async def regenerate_schedule(
     - Weak subjects have been identified
     """
     logger.info(f"🔄 Regenerating schedule for plan {plan_id}")
-    
+
     try:
         service = StudyPlanService(db)
         plan = await service.regenerate_schedule(plan_id)
@@ -213,11 +213,11 @@ async def delete_plan(
 ):
     """
     Delete a study plan.
-    
+
     This also deletes all related:
     - Progress logs
     - AI insights
-    
+
     This action is IRREVERSIBLE.
     """
     service = StudyPlanService(db)

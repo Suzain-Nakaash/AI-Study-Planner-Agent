@@ -16,9 +16,7 @@ Relationships:
                             ──1:N──> AIInsight
 """
 
-import json
-from datetime import datetime, date
-from typing import Optional
+from datetime import datetime
 
 from sqlalchemy import (
     Column, Integer, String, Float, Boolean, Text, DateTime, Date,
@@ -32,7 +30,7 @@ from app.database.connection import Base
 class User(Base):
     """
     User account model.
-    
+
     Stores authentication info and tracks the user's daily study streak.
     The streak is a gamification feature that encourages consistent studying.
     """
@@ -42,18 +40,22 @@ class User(Base):
     username = Column(String(50), unique=True, nullable=False, index=True)
     email = Column(String(100), unique=True, nullable=False, index=True)
     hashed_password = Column(String(255), nullable=False)
-    
+
     # Gamification: Study streak tracking
-    study_streak = Column(Integer, default=0)          # Current consecutive days
+    # Current consecutive days
+    study_streak = Column(Integer, default=0)
     longest_streak = Column(Integer, default=0)         # All-time best streak
-    last_study_date = Column(Date, nullable=True)       # For streak calculation
-    
+    # For streak calculation
+    last_study_date = Column(Date, nullable=True)
+
     # Timestamps
     created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow,
+                        onupdate=datetime.utcnow)
 
     # Relationships — a user can have many study plans
-    study_plans = relationship("StudyPlan", back_populates="user", cascade="all, delete-orphan")
+    study_plans = relationship(
+        "StudyPlan", back_populates="user", cascade="all, delete-orphan")
 
     def __repr__(self) -> str:
         return f"<User(id={self.id}, username='{self.username}', streak={self.study_streak})>"
@@ -62,44 +64,53 @@ class User(Base):
 class StudyPlan(Base):
     """
     Study Plan model.
-    
+
     Stores all data for a generated study plan including:
     - User inputs (exam name, subjects, hours, intensity)
     - AI-generated outputs (syllabus, schedule)
     - Current status tracking
-    
+
     The 'subjects', 'syllabus', and 'schedule' columns use JSON type
     to store complex nested data structures directly in SQLite.
     """
     __tablename__ = "study_plans"
 
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)
-    
+    user_id = Column(Integer, ForeignKey(
+        "users.id"), nullable=True, index=True)
+
     # ---- User Inputs ----
     exam_name = Column(String(200), nullable=False)
-    subjects = Column(JSON, nullable=False)                # ["Math", "Physics", ...]
+    # ["Math", "Physics", ...]
+    subjects = Column(JSON, nullable=False)
     hours_per_day = Column(Float, nullable=False)
-    study_intensity = Column(String(20), nullable=False)   # "low", "medium", "high"
-    
+    # "low", "medium", "high"
+    study_intensity = Column(String(20), nullable=False)
+
     # ---- AI-Generated Content ----
-    syllabus = Column(JSON, nullable=True)                 # {"Math": ["Algebra", ...], ...}
-    schedule = Column(JSON, nullable=True)                 # [{day, subject, topic, hours}, ...]
-    
+    # {"Math": ["Algebra", ...], ...}
+    syllabus = Column(JSON, nullable=True)
+    # [{day, subject, topic, hours}, ...]
+    schedule = Column(JSON, nullable=True)
+
     # ---- Progress Tracking ----
     total_topics = Column(Integer, default=0)
     completed_count = Column(Integer, default=0)
     progress_percentage = Column(Float, default=0.0)
-    status = Column(String(20), default="active")          # active, completed, paused
-    
+    # active, completed, paused
+    status = Column(String(20), default="active")
+
     # ---- Timestamps ----
     created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow,
+                        onupdate=datetime.utcnow)
 
     # Relationships
     user = relationship("User", back_populates="study_plans")
-    progress_logs = relationship("ProgressLog", back_populates="study_plan", cascade="all, delete-orphan")
-    ai_insights = relationship("AIInsight", back_populates="study_plan", cascade="all, delete-orphan")
+    progress_logs = relationship(
+        "ProgressLog", back_populates="study_plan", cascade="all, delete-orphan")
+    ai_insights = relationship(
+        "AIInsight", back_populates="study_plan", cascade="all, delete-orphan")
 
     def __repr__(self) -> str:
         return f"<StudyPlan(id={self.id}, exam='{self.exam_name}', progress={self.progress_percentage}%)>"
@@ -108,31 +119,35 @@ class StudyPlan(Base):
 class ProgressLog(Base):
     """
     Progress Log model.
-    
+
     Tracks individual topic completions. Each time a student finishes
     studying a topic, a new ProgressLog entry is created with:
     - Which topic was completed
     - How well they understood it (score)
     - How long they spent studying
-    
+
     This data feeds into the AI's progress analysis and weak subject detection.
     """
     __tablename__ = "progress_logs"
 
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
-    plan_id = Column(Integer, ForeignKey("study_plans.id"), nullable=False, index=True)
-    
+    plan_id = Column(Integer, ForeignKey("study_plans.id"),
+                     nullable=False, index=True)
+
     # ---- Progress Details ----
     subject = Column(String(100), nullable=False)
     topic = Column(String(200), nullable=False)
     completed = Column(Boolean, default=False)
-    score = Column(Float, nullable=True)                   # 0-100 self-assessed score
+    # 0-100 self-assessed score
+    score = Column(Float, nullable=True)
     time_spent_minutes = Column(Integer, default=0)
-    
+
     # ---- Notes ----
-    notes = Column(Text, nullable=True)                    # Optional study notes
-    difficulty_rating = Column(Integer, nullable=True)     # 1-5 difficulty rating
-    
+    # Optional study notes
+    notes = Column(Text, nullable=True)
+    # 1-5 difficulty rating
+    difficulty_rating = Column(Integer, nullable=True)
+
     # ---- Timestamp ----
     logged_at = Column(DateTime, default=datetime.utcnow)
 
@@ -146,30 +161,36 @@ class ProgressLog(Base):
 class AIInsight(Base):
     """
     AI Insight model.
-    
+
     Stores AI-generated analysis results. Each time the AI analyzes
     a student's progress, it generates insights including:
     - Overall analysis text
     - Identified weak subjects
     - Personalized recommendations
     - Study tips and motivation
-    
+
     Historical insights are preserved to show progress trends over time.
     """
     __tablename__ = "ai_insights"
 
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
-    plan_id = Column(Integer, ForeignKey("study_plans.id"), nullable=False, index=True)
-    
+    plan_id = Column(Integer, ForeignKey("study_plans.id"),
+                     nullable=False, index=True)
+
     # ---- Insight Content ----
-    insight_type = Column(String(50), nullable=False)      # "progress", "weakness", "revision", "recovery"
+    # "progress", "weakness", "revision", "recovery"
+    insight_type = Column(String(50), nullable=False)
     content = Column(Text, nullable=True)                  # Main analysis text
-    weak_subjects = Column(JSON, nullable=True)            # ["Physics", "Chemistry"]
-    recommendations = Column(JSON, nullable=True)          # ["Focus on ...", ...]
-    study_tips = Column(JSON, nullable=True)               # ["Try spaced repetition", ...]
-    
+    # ["Physics", "Chemistry"]
+    weak_subjects = Column(JSON, nullable=True)
+    # ["Focus on ...", ...]
+    recommendations = Column(JSON, nullable=True)
+    # ["Try spaced repetition", ...]
+    study_tips = Column(JSON, nullable=True)
+
     # ---- Metadata ----
-    progress_snapshot = Column(Float, nullable=True)       # Progress % at time of insight
+    # Progress % at time of insight
+    progress_snapshot = Column(Float, nullable=True)
     generated_at = Column(DateTime, default=datetime.utcnow)
 
     # Relationships

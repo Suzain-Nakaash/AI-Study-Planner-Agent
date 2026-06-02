@@ -31,27 +31,27 @@ logger = get_logger(__name__)
 async def analyze_progress_node(state: StudyPlannerState) -> dict:
     """
     Analyze the student's progress and identify weak areas.
-    
+
     This node performs TWO key calculations:
-    
+
     1. PROGRESS PERCENTAGE:
        How far through the syllabus has the student progressed?
        Formula: (completed_topics / total_topics) × 100
-    
+
     2. WEAK SUBJECTS:
        Which subjects have consistently low scores?
        A subject is "weak" if average score < 60%
-    
+
     These results are used by the conditional router to decide
     whether to send the student to the recovery path or revision path.
-    
+
     NOTE: For new plans (no progress yet), this node sets defaults:
     - progress: 0%
     - weak_subjects: empty list
-    
+
     Args:
         state: Graph state with syllabus and progress data.
-    
+
     Returns:
         Partial state update with progress analysis.
     """
@@ -68,7 +68,8 @@ async def analyze_progress_node(state: StudyPlannerState) -> dict:
 
     # ---- Calculate progress percentage ----
     progress = calculate_progress_percentage(completed_count, total_topics)
-    logger.info(f"   Progress: {completed_count}/{total_topics} topics ({progress}%)")
+    logger.info(
+        f"   Progress: {completed_count}/{total_topics} topics ({progress}%)")
 
     # ---- Identify weak subjects ----
     weak = identify_weak_subjects(subject_scores, threshold=60.0)

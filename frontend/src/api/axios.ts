@@ -2,8 +2,9 @@ import axios from 'axios';
 import { useAuthStore } from '../store/useAuthStore';
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000',
-  withCredentials: true,
+  // In development, Vite proxy handles forwarding /api to localhost:8000
+  // In production, set VITE_API_URL to your backend URL
+  baseURL: import.meta.env.VITE_API_URL || '',
   headers: {
     'Content-Type': 'application/json',
   },
@@ -29,7 +30,8 @@ api.interceptors.response.use(
   },
   (error) => {
     if (error.response?.status === 401) {
-      // Handle unauthorized
+      // Handle unauthorized — clear token and redirect
+      localStorage.removeItem('token');
       useAuthStore.getState().logout();
     }
     return Promise.reject(error);

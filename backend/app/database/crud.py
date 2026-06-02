@@ -41,7 +41,8 @@ def create_user(db: Session, username: str, email: str, hashed_password: str) ->
     )
     db.add(user)
     db.commit()
-    db.refresh(user)  # Reload from DB to get auto-generated fields (id, created_at)
+    # Reload from DB to get auto-generated fields (id, created_at)
+    db.refresh(user)
     logger.info(f"Created new user: {username} (id={user.id})")
     return user
 
@@ -64,7 +65,7 @@ def get_user_by_id(db: Session, user_id: int) -> Optional[User]:
 def update_study_streak(db: Session, user_id: int) -> User:
     """
     Update the user's study streak.
-    
+
     Logic:
     - If last_study_date is yesterday → increment streak
     - If last_study_date is today → no change (already studied today)
@@ -73,9 +74,9 @@ def update_study_streak(db: Session, user_id: int) -> User:
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         raise ValueError(f"User {user_id} not found")
-    
+
     today = date.today()
-    
+
     if user.last_study_date is None:
         # First time studying
         user.study_streak = 1
@@ -88,11 +89,11 @@ def update_study_streak(db: Session, user_id: int) -> User:
     else:
         # Missed a day — reset streak
         user.study_streak = 1
-    
+
     # Update longest streak record
     if user.study_streak > user.longest_streak:
         user.longest_streak = user.study_streak
-    
+
     user.last_study_date = today
     db.commit()
     db.refresh(user)
@@ -116,7 +117,7 @@ def create_study_plan(
 ) -> StudyPlan:
     """
     Create a new study plan in the database.
-    
+
     The syllabus and schedule may be None initially and filled in
     after the LangGraph workflow completes.
     """
@@ -125,7 +126,7 @@ def create_study_plan(
     if syllabus:
         for subject_topics in syllabus.values():
             total_topics += len(subject_topics)
-    
+
     plan = StudyPlan(
         user_id=user_id,
         exam_name=exam_name,
@@ -140,7 +141,8 @@ def create_study_plan(
     db.add(plan)
     db.commit()
     db.refresh(plan)
-    logger.info(f"Created study plan: {exam_name} (id={plan.id}, topics={total_topics})")
+    logger.info(
+        f"Created study plan: {exam_name} (id={plan.id}, topics={total_topics})")
     return plan
 
 
@@ -172,22 +174,22 @@ def update_study_plan(
     plan = db.query(StudyPlan).filter(StudyPlan.id == plan_id).first()
     if not plan:
         return None
-    
+
     if syllabus is not None:
         plan.syllabus = syllabus
         # Recalculate total topics
         total = sum(len(topics) for topics in syllabus.values())
         plan.total_topics = total
-    
+
     if schedule is not None:
         plan.schedule = schedule
-    
+
     if progress_percentage is not None:
         plan.progress_percentage = progress_percentage
-    
+
     if status is not None:
         plan.status = status
-    
+
     plan.updated_at = datetime.utcnow()
     db.commit()
     db.refresh(plan)
@@ -198,14 +200,14 @@ def update_study_plan(
 def delete_study_plan(db: Session, plan_id: int) -> bool:
     """
     Delete a study plan and all related records.
-    
+
     Thanks to cascade="all, delete-orphan" in the model,
     all related ProgressLogs and AIInsights are automatically deleted.
     """
     plan = db.query(StudyPlan).filter(StudyPlan.id == plan_id).first()
     if not plan:
         return False
-    
+
     db.delete(plan)
     db.commit()
     logger.info(f"Deleted study plan {plan_id}")
@@ -239,7 +241,7 @@ def create_progress_log(
         difficulty_rating=difficulty_rating,
     )
     db.add(log)
-    
+
     # Update the plan's completion count if topic is completed
     if completed:
         plan = db.query(StudyPlan).filter(StudyPlan.id == plan_id).first()
@@ -250,10 +252,11 @@ def create_progress_log(
                     (plan.completed_count / plan.total_topics) * 100, 1
                 )
             plan.updated_at = datetime.utcnow()
-    
+
     db.commit()
     db.refresh(log)
-    logger.info(f"Logged progress: {topic} (plan={plan_id}, completed={completed})")
+    logger.info(
+        f"Logged progress: {topic} (plan={plan_id}, completed={completed})")
     return log
 
 
@@ -271,7 +274,7 @@ def get_completed_topics(db: Session, plan_id: int) -> list[str]:
     """Get a list of all completed topic names for a plan."""
     logs = (
         db.query(ProgressLog.topic)
-        .filter(ProgressLog.plan_id == plan_id, ProgressLog.completed == True)
+        .filter(ProgressLog.plan_id == plan_id, ProgressLog.completed.is_(True))
         .all()
     )
     return [log.topic for log in logs]
@@ -280,12 +283,12 @@ def get_completed_topics(db: Session, plan_id: int) -> list[str]:
 def get_weak_subjects(db: Session, plan_id: int, threshold: float = 60.0) -> list[str]:
     """
     Identify weak subjects based on average scores below the threshold.
-    
+
     A subject is "weak" if the average score across all its completed
     topics is below the threshold (default: 60%).
     """
     from sqlalchemy import func
-    
+
     results = (
         db.query(
             ProgressLog.subject,
@@ -293,13 +296,13 @@ def get_weak_subjects(db: Session, plan_id: int, threshold: float = 60.0) -> lis
         )
         .filter(
             ProgressLog.plan_id == plan_id,
-            ProgressLog.completed == True,
+            ProgressLog.completed.is_(True),
             ProgressLog.score.isnot(None)
         )
         .group_by(ProgressLog.subject)
         .all()
     )
-    
+
     weak = [r.subject for r in results if r.avg_score and r.avg_score < threshold]
     logger.info(f"Weak subjects for plan {plan_id}: {weak}")
     return weak

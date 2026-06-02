@@ -1,5 +1,5 @@
 import api from './axios';
-import { DashboardStats, Analytics } from '../types';
+
 
 export interface ProgressUpdatePayload {
   plan_id: number;

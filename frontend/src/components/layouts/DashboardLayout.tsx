@@ -11,7 +11,7 @@ import {
   Menu,
   Bell
 } from 'lucide-react';
-import { useState } from 'react';
+
 import { useAuthStore } from '../../store/useAuthStore';
 import { useThemeStore } from '../../store/useThemeStore';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
@@ -36,16 +36,9 @@ const navItems = [
   { name: 'Settings', path: '/settings', icon: Settings },
 ];
 
-export function DashboardLayout() {
-  const { user, logout } = useAuthStore();
-  const { theme, setTheme } = useThemeStore();
+const NavLinks = () => {
   const location = useLocation();
-
-  const toggleTheme = () => {
-    setTheme(theme === 'dark' ? 'light' : 'dark');
-  };
-
-  const NavLinks = () => (
+  return (
     <>
       {navItems.map((item) => {
         const Icon = item.icon;
@@ -67,6 +60,17 @@ export function DashboardLayout() {
       })}
     </>
   );
+};
+
+export function DashboardLayout() {
+  const { user, logout } = useAuthStore();
+  const { theme, setTheme } = useThemeStore();
+
+  const toggleTheme = () => {
+    setTheme(theme === 'dark' ? 'light' : 'dark');
+  };
+
+
 
   return (
     <div className="flex min-h-screen bg-background">

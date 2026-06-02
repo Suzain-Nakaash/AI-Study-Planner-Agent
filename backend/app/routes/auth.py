@@ -32,7 +32,7 @@ from app.schemas.schemas import (
 )
 from app.services.auth_service import (
     hash_password, verify_password, create_access_token,
-    get_current_user, get_required_user,
+    get_required_user,
 )
 from app.models.database_models import User
 from app.utils.logger import get_logger
@@ -60,7 +60,7 @@ async def register_user(
 ):
     """
     Register a new user account.
-    
+
     - Validates that username and email are unique
     - Hashes the password with bcrypt
     - Creates the user in the database
@@ -109,7 +109,7 @@ async def login_user(
 ):
     """
     Authenticate a user and return a JWT token.
-    
+
     The token should be included in the Authorization header
     of subsequent requests: `Authorization: Bearer <token>`
     """
@@ -143,7 +143,8 @@ async def login_user(
             email=user.email,
             study_streak=user.study_streak,
             longest_streak=user.longest_streak,
-            last_study_date=str(user.last_study_date) if user.last_study_date else None,
+            last_study_date=str(
+                user.last_study_date) if user.last_study_date else None,
             created_at=user.created_at,
         ),
     )
@@ -160,7 +161,7 @@ async def get_profile(
 ):
     """
     Get the authenticated user's profile.
-    
+
     Requires a valid JWT token in the Authorization header.
     """
     return UserResponse(
@@ -169,6 +170,7 @@ async def get_profile(
         email=user.email,
         study_streak=user.study_streak,
         longest_streak=user.longest_streak,
-        last_study_date=str(user.last_study_date) if user.last_study_date else None,
+        last_study_date=str(
+            user.last_study_date) if user.last_study_date else None,
         created_at=user.created_at,
     )

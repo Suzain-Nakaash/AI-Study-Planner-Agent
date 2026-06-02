@@ -30,21 +30,21 @@ logger = get_logger(__name__)
 async def generate_topics_node(state: StudyPlannerState) -> dict:
     """
     Generate syllabus topics for each subject using AI.
-    
+
     This node calls the OpenAI API to create a detailed list of topics
     that a student should study for each subject. The number of topics
     varies based on the study intensity:
-    
+
         - Low:    5-7 topics per subject
         - Medium: 8-12 topics per subject  
         - High:   12-15 topics per subject
-    
+
     Args:
         state: The current graph state containing user inputs.
-    
+
     Returns:
         Partial state update with generated syllabus and current step.
-    
+
     Example Output:
         {
             "syllabus": {
@@ -72,7 +72,8 @@ async def generate_topics_node(state: StudyPlannerState) -> dict:
 
         # Count total topics generated
         total_topics = sum(len(topics) for topics in syllabus.values())
-        logger.info(f"✅ Generated {total_topics} topics across {len(syllabus)} subjects")
+        logger.info(
+            f"✅ Generated {total_topics} topics across {len(syllabus)} subjects")
 
         # Return PARTIAL state update — LangGraph merges this into the full state
         return {

@@ -19,7 +19,7 @@ Naming Convention:
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel, Field, EmailStr, field_validator
+from pydantic import BaseModel, Field, field_validator
 
 
 # ============================================================
@@ -29,7 +29,7 @@ from pydantic import BaseModel, Field, EmailStr, field_validator
 class StudyPlanRequest(BaseModel):
     """
     Request schema for creating a new study plan.
-    
+
     This is what the client sends when requesting a new AI-generated plan.
     All fields are validated — for example, hours_per_day must be between
     0.5 and 16 hours, and study_intensity must be one of the allowed values.
@@ -74,7 +74,8 @@ class StudyPlanRequest(BaseModel):
         }
         mapped = mapping.get(v, v)
         if mapped not in ["low", "medium", "high"]:
-            raise ValueError("String should match pattern '^(low|medium|high)$'")
+            raise ValueError(
+                "String should match pattern '^(low|medium|high)$'")
         return mapped
 
     model_config = {
@@ -94,7 +95,7 @@ class StudyPlanRequest(BaseModel):
 class StudyPlanResponse(BaseModel):
     """
     Response schema for a study plan.
-    
+
     Returns the complete plan including AI-generated syllabus and schedule.
     """
     id: int
@@ -127,13 +128,15 @@ class StudyPlanListResponse(BaseModel):
 class ProgressUpdate(BaseModel):
     """
     Request schema for logging study progress.
-    
+
     Sent when a student completes studying a topic.
     """
     plan_id: int = Field(..., description="ID of the study plan")
     subject: str = Field(..., min_length=1, description="Subject name")
-    topic: str = Field(..., min_length=1, description="Topic name that was studied")
-    completed: bool = Field(True, description="Whether the topic was completed")
+    topic: str = Field(..., min_length=1,
+                       description="Topic name that was studied")
+    completed: bool = Field(
+        True, description="Whether the topic was completed")
     score: Optional[float] = Field(
         None,
         ge=0,
@@ -206,7 +209,7 @@ class StreakResponse(BaseModel):
 class AIInsightsResponse(BaseModel):
     """
     Response schema for AI-generated insights.
-    
+
     Contains the full AI analysis including identified weaknesses,
     personalized recommendations, and study tips.
     """

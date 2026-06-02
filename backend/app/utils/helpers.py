@@ -11,22 +11,22 @@ Usage:
     progress = calculate_progress_percentage(completed=15, total=50)
 """
 
-from datetime import date, timedelta
+from datetime import date
 from typing import Optional
 
 
 def calculate_progress_percentage(completed: int, total: int) -> float:
     """
     Calculate progress as a percentage.
-    
+
     Args:
         completed: Number of completed items.
         total: Total number of items.
-    
+
     Returns:
         Progress percentage rounded to 1 decimal place.
         Returns 0.0 if total is 0 (avoid division by zero).
-    
+
     Example:
         >>> calculate_progress_percentage(15, 50)
         30.0
@@ -42,15 +42,15 @@ def identify_weak_subjects(
 ) -> list[str]:
     """
     Identify subjects where the average score is below the threshold.
-    
+
     Args:
         subject_scores: Dict mapping subject names to lists of scores.
                        Example: {"Math": [80, 70, 90], "Physics": [40, 50]}
         threshold: Score below which a subject is considered "weak".
-    
+
     Returns:
         List of weak subject names sorted by average score (worst first).
-    
+
     Example:
         >>> scores = {"Math": [80, 70], "Physics": [40, 50], "Chemistry": [90]}
         >>> identify_weak_subjects(scores, threshold=60)
@@ -62,7 +62,7 @@ def identify_weak_subjects(
             avg = sum(scores) / len(scores)
             if avg < threshold:
                 weak.append((subject, avg))
-    
+
     # Sort by average score ascending (weakest first)
     weak.sort(key=lambda x: x[1])
     return [subject for subject, _ in weak]
@@ -71,12 +71,12 @@ def identify_weak_subjects(
 def format_schedule_for_display(schedule: list[dict]) -> list[dict]:
     """
     Format a raw schedule into a display-friendly structure.
-    
+
     Adds human-readable labels and organizes by day.
-    
+
     Args:
         schedule: List of schedule entries from the AI.
-    
+
     Returns:
         Formatted schedule entries with additional display fields.
     """
@@ -102,11 +102,11 @@ def calculate_study_streak(
 ) -> dict:
     """
     Calculate study streak status and metadata.
-    
+
     Args:
         last_study_date: Date of last study session.
         current_streak: Current streak count.
-    
+
     Returns:
         Dict with streak info including status:
         - "active": Studied today
@@ -114,7 +114,7 @@ def calculate_study_streak(
         - "broken": Streak is broken (missed more than 1 day)
     """
     today = date.today()
-    
+
     if last_study_date is None:
         return {
             "current_streak": 0,
@@ -122,9 +122,9 @@ def calculate_study_streak(
             "days_since_last_study": None,
             "message": "Start studying to build your streak! 🚀",
         }
-    
+
     days_since = (today - last_study_date).days
-    
+
     if days_since == 0:
         status = "active"
         message = f"🔥 {current_streak}-day streak! You studied today!"
@@ -133,8 +133,8 @@ def calculate_study_streak(
         message = f"⚡ {current_streak}-day streak! Study today to keep it going!"
     else:
         status = "broken"
-        message = f"💪 Your streak was reset. Start a new one today!"
-    
+        message = "💪 Your streak was reset. Start a new one today!"
+
     return {
         "current_streak": current_streak if days_since <= 1 else 0,
         "streak_status": status,
@@ -146,13 +146,13 @@ def calculate_study_streak(
 def count_topics_in_syllabus(syllabus: dict[str, list[str]]) -> int:
     """
     Count total number of topics across all subjects in a syllabus.
-    
+
     Args:
         syllabus: Dict mapping subjects to topic lists.
-    
+
     Returns:
         Total topic count.
-    
+
     Example:
         >>> syllabus = {"Math": ["Algebra", "Calculus"], "Physics": ["Mechanics"]}
         >>> count_topics_in_syllabus(syllabus)
@@ -169,7 +169,7 @@ def distribute_hours(
 ) -> dict[str, float]:
     """
     Distribute daily study hours across subjects based on intensity.
-    
+
     Weak subjects get more time allocation:
     - Normal subjects: base hours
     - Weak subjects: base hours * 1.5
@@ -179,29 +179,29 @@ def distribute_hours(
         subjects: List of all subjects.
         intensity: Study intensity (low/medium/high).
         weak_subjects: Subjects that need extra attention.
-    
+
     Returns:
         Dict mapping subject names to hours per day.
     """
     weak = weak_subjects or []
-    
+
     # Intensity multipliers for focus sessions
     intensity_multiplier = {"low": 0.8, "medium": 1.0, "high": 1.2}
     multiplier = intensity_multiplier.get(intensity, 1.0)
-    
+
     # Calculate weights (weak subjects get 1.5x weight)
     weights = {}
     for subject in subjects:
         weights[subject] = 1.5 if subject in weak else 1.0
-    
+
     total_weight = sum(weights.values())
-    
+
     # Distribute hours proportionally
     distribution = {}
     for subject in subjects:
         base_hours = (weights[subject] / total_weight) * hours_per_day
         distribution[subject] = round(base_hours * multiplier, 1)
-    
+
     return distribution
 
 
@@ -214,15 +214,15 @@ def generate_day_schedule(
 ) -> list[dict]:
     """
     Generate a single day's schedule entries.
-    
+
     Creates time blocks for each topic based on available hours
     and study intensity.
     """
     if not topics:
         return []
-    
+
     hours_per_topic = round(hours / len(topics), 1) if topics else 0
-    
+
     entries = []
     for topic in topics:
         entries.append({
@@ -234,5 +234,5 @@ def generate_day_schedule(
             "status": "pending",
             "tips": f"Focus on understanding core concepts of {topic}",
         })
-    
+
     return entries

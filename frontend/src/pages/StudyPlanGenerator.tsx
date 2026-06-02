@@ -44,10 +44,11 @@ export default function StudyPlanGenerator() {
       const newPlan = await studyPlansAPI.generate(payload);
       toast.success(`Study plan generated! ${newPlan.total_topics} topics across ${newPlan.subjects.length} subjects.`);
       navigate('/study-plans');
-    } catch (error: any) {
-      const detail = error?.response?.data?.detail;
+    } catch (error: unknown) {
+      const err = error as { response?: { data?: { detail?: string } } };
+      const detail = err?.response?.data?.detail;
       toast.error(typeof detail === 'string' ? detail : 'Failed to generate study plan. Check your API key.');
-      console.error('Generate error:', error?.response?.data || error);
+      console.error('Generate error:', err?.response?.data || error);
     } finally {
       setIsGenerating(false);
     }

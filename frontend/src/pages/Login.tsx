@@ -10,7 +10,7 @@ import { authAPI } from '../api/auth';
 import { useState } from 'react';
 
 const loginSchema = z.object({
-  email: z.string().email({ message: 'Invalid email address' }),
+  username: z.string().min(3, { message: 'Username must be at least 3 characters' }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters' }),
 });
 
@@ -32,13 +32,27 @@ export default function Login() {
   const onSubmit = async (data: LoginFormValues) => {
     try {
       setError('');
-      // Simulate API call if backend is not ready
-      // const user = await authAPI.login(data);
-      const user = { id: '1', name: 'Demo User', email: data.email };
-      login(user);
+      const response = await authAPI.login({
+        username: data.username,
+        password: data.password,
+      });
+      
+      // Backend returns { access_token, token_type, user }
+      login(
+        {
+          id: response.user.id,
+          username: response.user.username,
+          email: response.user.email,
+          name: response.user.username,
+          study_streak: response.user.study_streak || 0,
+          longest_streak: response.user.longest_streak || 0,
+        },
+        response.access_token
+      );
       navigate('/dashboard');
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to login');
+    } catch (err: unknown) {
+      const error = err as { response?: { data?: { detail?: string } } };
+      setError(error.response?.data?.detail || 'Failed to login. Check your credentials.');
     }
   };
 
@@ -47,7 +61,7 @@ export default function Login() {
       <div className="space-y-2 text-center">
         <h1 className="text-2xl font-bold tracking-tight">Welcome back</h1>
         <p className="text-sm text-muted-foreground">
-          Enter your email and password to log in
+          Enter your username and password to log in
         </p>
       </div>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -57,18 +71,15 @@ export default function Login() {
           </div>
         )}
         <div className="space-y-2">
-          <Label htmlFor="email">Email</Label>
-          <Input id="email" type="email" placeholder="m@example.com" {...register('email')} />
-          {errors.email && (
-            <p className="text-sm text-destructive">{errors.email.message}</p>
+          <Label htmlFor="username">Username</Label>
+          <Input id="username" type="text" placeholder="john_doe" {...register('username')} />
+          {errors.username && (
+            <p className="text-sm text-destructive">{errors.username.message}</p>
           )}
         </div>
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <Label htmlFor="password">Password</Label>
-            <Link to="#" className="text-sm text-primary hover:underline">
-              Forgot password?
-            </Link>
           </div>
           <Input id="password" type="password" {...register('password')} />
           {errors.password && (

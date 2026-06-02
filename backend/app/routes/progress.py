@@ -50,12 +50,12 @@ async def update_progress(
 ):
     """
     Log progress for a specific topic.
-    
+
     When a student finishes studying a topic, this endpoint:
     1. Creates a progress log entry with score and time
     2. Updates the plan's completion count and percentage
     3. Updates the user's study streak (if authenticated)
-    
+
     Example request:
         POST /api/progress/update
         {
@@ -68,8 +68,9 @@ async def update_progress(
             "difficulty_rating": 3
         }
     """
-    logger.info(f"📝 Logging progress: {progress.topic} (plan={progress.plan_id})")
-    
+    logger.info(
+        f"📝 Logging progress: {progress.topic} (plan={progress.plan_id})")
+
     try:
         service = StudyPlanService(db)
         result = await service.update_progress(
@@ -118,7 +119,7 @@ async def get_progress_details(
 ):
     """
     Get comprehensive progress details for a plan.
-    
+
     Returns:
     - Overall progress percentage
     - List of completed topics
@@ -172,7 +173,7 @@ async def get_study_streak(
 ):
     """
     Get study streak information.
-    
+
     The streak tracks consecutive days of study activity.
     Returns the current streak count and status:
     - "active": Studied today
@@ -188,10 +189,11 @@ async def get_study_streak(
         return StreakResponse(
             current_streak=streak_data["current_streak"],
             longest_streak=current_user.longest_streak,
-            last_study_date=str(current_user.last_study_date) if current_user.last_study_date else None,
+            last_study_date=str(
+                current_user.last_study_date) if current_user.last_study_date else None,
             streak_status=streak_data["streak_status"],
         )
-    
+
     # For unauthenticated users, return minimal info
     return StreakResponse(
         current_streak=0,

@@ -32,22 +32,22 @@ logger = get_logger(__name__)
 async def revision_strategy_node(state: StudyPlannerState) -> dict:
     """
     Generate a revision and consolidation strategy for on-track students.
-    
+
     When progress is 50% or above, the student doesn't need to panic.
     Instead, this node creates a strategy that:
-    
+
         1. Reviews and consolidates already-learned material
         2. Uses spaced repetition for long-term retention
         3. Focuses practice on weak areas without neglecting strengths
         4. Includes mock tests and self-assessment activities
         5. Builds confidence for the exam
-    
+
     The revision strategy supplements the existing schedule rather
     than replacing it entirely.
-    
+
     Args:
         state: Graph state with progress data.
-    
+
     Returns:
         Partial state update with revision strategy.
     """
@@ -68,7 +68,8 @@ async def revision_strategy_node(state: StudyPlannerState) -> dict:
         # Extract revision schedule (if any)
         revision_schedule = revision_data.get("revision_schedule", [])
 
-        logger.info(f"✅ Revision strategy created with {len(revision_schedule)} entries")
+        logger.info(
+            f"✅ Revision strategy created with {len(revision_schedule)} entries")
         logger.info(f"   Strategy: {revision_data.get('strategy', 'N/A')}")
 
         # Merge revision schedule with existing schedule

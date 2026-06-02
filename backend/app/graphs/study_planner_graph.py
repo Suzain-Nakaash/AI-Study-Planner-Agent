@@ -98,32 +98,33 @@ logger = get_logger(__name__)
 def route_by_progress(state: StudyPlannerState) -> str:
     """
     Conditional routing function based on student progress.
-    
+
     === LangGraph Concept: Conditional Routing ===
-    
+
     This function is called by LangGraph after the analyze_progress node.
     It examines the state and returns the NAME of the next node to execute.
-    
+
     The routing logic:
         - If progress < 50%  → "recovery_schedule"  (student is behind)
         - If progress >= 50% → "revision_strategy"   (student is on track)
-    
+
     This is one of LangGraph's most powerful features — it allows the
     workflow to ADAPT dynamically based on runtime data.
-    
+
     Args:
         state: The current graph state (after progress analysis).
-    
+
     Returns:
         The name of the next node to execute.
     """
     progress = state.get("progress_percentage", 0)
-    
+
     if progress < 50:
         logger.info(f"🔀 Routing to RECOVERY path (progress={progress}% < 50%)")
         return "recovery_schedule"
     else:
-        logger.info(f"🔀 Routing to REVISION path (progress={progress}% >= 50%)")
+        logger.info(
+            f"🔀 Routing to REVISION path (progress={progress}% >= 50%)")
         return "revision_strategy"
 
 
@@ -134,13 +135,13 @@ def route_by_progress(state: StudyPlannerState) -> str:
 def build_study_planner_graph() -> StateGraph:
     """
     Build and return the compiled LangGraph workflow.
-    
+
     This function assembles all the pieces:
     1. Creates a StateGraph with our typed state schema
     2. Registers all node functions
     3. Connects nodes with edges (both normal and conditional)
     4. Compiles the graph for execution
-    
+
     Returns:
         A compiled StateGraph ready for execution.
     """
@@ -196,7 +197,7 @@ def build_study_planner_graph() -> StateGraph:
     compiled_graph = workflow.compile()
 
     logger.info("✅ Study Planner graph compiled successfully!")
-    logger.info(f"   Nodes: 7 | Edges: 8 (including 1 conditional)")
+    logger.info("   Nodes: 7 | Edges: 8 (including 1 conditional)")
 
     return compiled_graph
 
@@ -215,11 +216,11 @@ async def run_study_planner_graph(
 ) -> dict:
     """
     Execute the full Study Planner workflow.
-    
+
     This is the main entry point for running the AI agent.
     It creates the initial state, runs the graph, and returns
     the final result.
-    
+
     Args:
         exam_name: Name of the exam.
         subjects: List of subjects.
@@ -227,10 +228,10 @@ async def run_study_planner_graph(
         study_intensity: "low", "medium", or "high".
         completed_topics: Already completed topics (for re-runs).
         subject_scores: Previous scores per subject (for re-runs).
-    
+
     Returns:
         The final state dict with all generated data.
-    
+
     Example:
         result = await run_study_planner_graph(
             exam_name="Final Exam",
@@ -273,14 +274,16 @@ async def run_study_planner_graph(
     # Execute the graph — this runs all nodes in order,
     # following edges and conditional routing automatically
     logger.info("⏳ Executing graph workflow...")
-    
+
     # ainvoke() runs the graph asynchronously and returns the final state
     final_state = await graph.ainvoke(initial_state)
 
     logger.info("🎉 Workflow completed successfully!")
     logger.info(f"   Final step: {final_state.get('current_step')}")
-    logger.info(f"   Topics generated: {sum(len(t) for t in final_state.get('syllabus', {}).values())}")
-    logger.info(f"   Schedule entries: {len(final_state.get('generated_schedule', []))}")
+    logger.info(
+        f"   Topics generated: {sum(len(t) for t in final_state.get('syllabus', {}).values())}")
+    logger.info(
+        f"   Schedule entries: {len(final_state.get('generated_schedule', []))}")
 
     return dict(final_state)
 
@@ -292,16 +295,16 @@ async def run_study_planner_graph(
 def get_graph_mermaid() -> str:
     """
     Generate a Mermaid diagram of the workflow graph.
-    
+
     Mermaid is a text-based diagramming language that can be
     rendered as a visual flowchart. This function exports the
     graph structure as a Mermaid string.
-    
+
     The output can be:
     - Rendered in Markdown viewers (GitHub, VS Code)
     - Pasted into https://mermaid.live for visualization
     - Embedded in the README
-    
+
     Returns:
         Mermaid diagram string.
     """
@@ -326,7 +329,7 @@ def get_graph_mermaid() -> str:
 def get_graph_info() -> dict:
     """
     Get metadata about the graph structure.
-    
+
     Returns:
         Dict with node count, edge count, and node names.
     """

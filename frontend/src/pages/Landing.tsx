@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Button } from '../components/ui/button';
-import { Bot, Zap, Calendar, Target, LayoutDashboard } from 'lucide-react';
+import { Bot, Zap, Target, LayoutDashboard } from 'lucide-react';
 
 export default function Landing() {
   return (

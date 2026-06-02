@@ -32,22 +32,22 @@ logger = get_logger(__name__)
 async def adjust_schedule_node(state: StudyPlannerState) -> dict:
     """
     Apply final adjustments to the study schedule.
-    
+
     This is the FINAL node in the workflow. It takes all the data
     from previous nodes and produces the definitive schedule by:
-    
+
         1. Incorporating insights from the progress analysis
         2. Marking priority levels based on weak subjects
         3. Adding recommendation notes to schedule entries
         4. Ensuring the schedule is well-formatted for the frontend
         5. Adding status field to each entry for progress tracking
-    
+
     This node does NOT call the AI — it's a data transformation step
     that combines and finalizes the outputs from all previous nodes.
-    
+
     Args:
         state: Graph state with all accumulated data.
-    
+
     Returns:
         Partial state with the final optimized schedule.
     """
@@ -55,7 +55,7 @@ async def adjust_schedule_node(state: StudyPlannerState) -> dict:
 
     schedule = state.get("generated_schedule", [])
     weak_subjects = state.get("weak_subjects", [])
-    recommendations = state.get("recommendations", [])
+    state.get("recommendations", [])
 
     if not schedule:
         logger.warning("⚠️ No schedule to adjust")
@@ -87,10 +87,11 @@ async def adjust_schedule_node(state: StudyPlannerState) -> dict:
 
     # ---- Log summary statistics ----
     total_days = len(set(e.get("day", 0) for e in adjusted_schedule))
-    high_priority = sum(1 for e in adjusted_schedule if e.get("priority") == "high")
+    high_priority = sum(
+        1 for e in adjusted_schedule if e.get("priority") == "high")
     total_hours = sum(e.get("hours", 0) for e in adjusted_schedule)
 
-    logger.info(f"✅ Final schedule ready:")
+    logger.info("✅ Final schedule ready:")
     logger.info(f"   Total entries: {len(adjusted_schedule)}")
     logger.info(f"   Total days: {total_days}")
     logger.info(f"   High priority items: {high_priority}")

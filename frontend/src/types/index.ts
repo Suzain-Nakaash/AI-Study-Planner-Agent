@@ -1,19 +1,38 @@
+// ===== Types matching the backend API responses =====
+
+// User returned by GET /api/auth/me
 export interface User {
-  id: string;
+  id: string | number;
   name: string;
+  username?: string;
   email: string;
   avatar?: string;
+  study_streak?: number;
+  longest_streak?: number;
 }
 
+// Study plan from the backend
 export interface StudyPlan {
-  id: string;
-  title: string;
-  examName: string;
-  examDate: string;
-  progress: number;
+  id: number;
+  exam_name: string;
   subjects: string[];
-  estimatedHours: number;
-  createdAt: string;
+  hours_per_day: number;
+  study_intensity: string;
+  syllabus: Record<string, string[]> | null;
+  schedule: Record<string, unknown>[] | null;
+  total_topics: number;
+  completed_count: number;
+  progress_percentage: number;
+  status: string;
+  created_at: string;
+  updated_at: string | null;
+  // Legacy compat fields (used by some UI components)
+  title?: string;
+  examName?: string;
+  examDate?: string;
+  progress?: number;
+  estimatedHours?: number;
+  createdAt?: string;
 }
 
 export interface Task {

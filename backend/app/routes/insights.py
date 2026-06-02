@@ -39,25 +39,25 @@ async def generate_insights(
 ):
     """
     Generate new AI insights for a study plan.
-    
+
     The AI analyzes:
     - Overall progress percentage
     - Completed vs remaining topics
     - Weak subject patterns
     - Score trends
-    
+
     And produces:
     - Detailed performance analysis
     - Weak subject identification
     - Personalized recommendations
     - Study technique tips
-    
+
     This endpoint can be called multiple times — each call
     generates fresh insights and saves them to the database.
     Historical insights are preserved for trend tracking.
     """
     logger.info(f"🧠 Generating AI insights for plan {plan_id}")
-    
+
     try:
         service = StudyPlanService(db)
         result = await service.generate_insights(plan_id)
@@ -97,7 +97,7 @@ async def get_insights(
 ):
     """
     Get all stored AI insights for a plan.
-    
+
     Returns insights in reverse chronological order (newest first).
     Each insight includes the progress snapshot at the time it was
     generated, allowing users to see how their analysis has evolved.

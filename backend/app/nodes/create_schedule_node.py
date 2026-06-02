@@ -28,27 +28,27 @@ logger = get_logger(__name__)
 async def create_schedule_node(state: StudyPlannerState) -> dict:
     """
     Create an optimized day-by-day study schedule using AI.
-    
+
     This node takes the syllabus (from the previous node) and creates
     a detailed schedule that:
-    
+
         1. Distributes topics across days evenly
         2. Alternates between subjects for variety
         3. Allocates more time to harder topics
         4. Respects the student's available hours
         5. Includes revision and break days
-    
+
     The schedule adapts based on study intensity:
         - Low: Relaxed pace with more break days
         - Medium: Balanced schedule
         - High: Intensive with longer study sessions
-    
+
     Args:
         state: Graph state with syllabus from previous node.
-    
+
     Returns:
         Partial state update with the generated schedule.
-    
+
     Example Schedule Entry:
         {
             "day": 1,
@@ -60,9 +60,9 @@ async def create_schedule_node(state: StudyPlannerState) -> dict:
         }
     """
     logger.info("📅 Creating study schedule...")
-    
+
     syllabus = state.get("syllabus", {})
-    
+
     if not syllabus:
         logger.warning("⚠️ No syllabus found — cannot create schedule")
         return {
@@ -73,8 +73,10 @@ async def create_schedule_node(state: StudyPlannerState) -> dict:
 
     # Log what we're working with
     total_topics = sum(len(topics) for topics in syllabus.values())
-    logger.info(f"   Scheduling {total_topics} topics across {len(syllabus)} subjects")
-    logger.info(f"   Hours/day: {state['hours_per_day']}, Intensity: {state['study_intensity']}")
+    logger.info(
+        f"   Scheduling {total_topics} topics across {len(syllabus)} subjects")
+    logger.info(
+        f"   Hours/day: {state['hours_per_day']}, Intensity: {state['study_intensity']}")
 
     try:
         ai_service = AIService()

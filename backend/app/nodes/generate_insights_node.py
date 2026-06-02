@@ -33,24 +33,24 @@ logger = get_logger(__name__)
 async def generate_insights_node(state: StudyPlannerState) -> dict:
     """
     Generate comprehensive AI insights about the student's performance.
-    
+
     This node produces the "human-readable" output of the workflow.
     While other nodes generate data structures (schedules, plans),
     this node creates personalized analysis text including:
-    
+
         1. Overall performance summary
         2. Strengths and achievements
         3. Areas needing improvement
         4. Specific actionable recommendations
         5. Study technique tips
         6. Motivational messaging
-    
+
     The insights are designed to be shown directly to the student
     in the frontend application.
-    
+
     Args:
         state: Graph state with all progress and analysis data.
-    
+
     Returns:
         Partial state with AI insights, recommendations, and tips.
     """
@@ -70,11 +70,12 @@ async def generate_insights_node(state: StudyPlannerState) -> dict:
         )
 
         # Extract components from the AI response
-        insights_text = analysis.get("overall_analysis", "No analysis available.")
+        insights_text = analysis.get(
+            "overall_analysis", "No analysis available.")
         recommendations = analysis.get("recommendations", [])
         study_tips = analysis.get("study_tips", [])
-        
-        logger.info(f"✅ Generated insights:")
+
+        logger.info("✅ Generated insights:")
         logger.info(f"   Recommendations: {len(recommendations)}")
         logger.info(f"   Study tips: {len(study_tips)}")
         logger.info(f"   Risk level: {analysis.get('risk_level', 'unknown')}")

@@ -50,13 +50,13 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 def hash_password(password: str) -> str:
     """
     Hash a plaintext password.
-    
+
     Uses bcrypt which adds a random salt automatically,
     so the same password produces different hashes each time.
-    
+
     Args:
         password: Plaintext password from user registration.
-    
+
     Returns:
         Hashed password string to store in the database.
     """
@@ -66,11 +66,11 @@ def hash_password(password: str) -> str:
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     """
     Verify a password against its hash.
-    
+
     Args:
         plain_password: Password provided during login.
         hashed_password: Hash stored in the database.
-    
+
     Returns:
         True if the password matches, False otherwise.
     """
@@ -87,35 +87,36 @@ def create_access_token(
 ) -> str:
     """
     Create a JWT access token.
-    
+
     The token contains:
     - "sub" (subject): Usually the username or user ID
     - "exp" (expiration): When the token becomes invalid
     - Any additional data passed in
-    
+
     The token is signed with SECRET_KEY — only our server
     can create valid tokens, and we can verify them later.
-    
+
     Args:
         data: Payload data (usually {"sub": username}).
         expires_delta: Custom expiration time.
-    
+
     Returns:
         Encoded JWT token string.
     """
     to_encode = data.copy()
-    
+
     expire = datetime.utcnow() + (
-        expires_delta or timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
+        expires_delta or timedelta(
+            minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     )
     to_encode.update({"exp": expire})
-    
+
     encoded_jwt = jwt.encode(
         to_encode,
         settings.SECRET_KEY,
         algorithm=settings.JWT_ALGORITHM,
     )
-    
+
     logger.debug(f"Created JWT token for: {data.get('sub', 'unknown')}")
     return encoded_jwt
 
@@ -123,10 +124,10 @@ def create_access_token(
 def verify_token(token: str) -> Optional[str]:
     """
     Verify and decode a JWT token.
-    
+
     Args:
         token: The JWT token string.
-    
+
     Returns:
         The username from the token, or None if invalid.
     """
@@ -151,7 +152,8 @@ def verify_token(token: str) -> Optional[str]:
 
 # OAuth2PasswordBearer tells FastAPI to look for the token in the
 # Authorization header: "Bearer <token>"
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login", auto_error=False)
+oauth2_scheme = OAuth2PasswordBearer(
+    tokenUrl="/api/auth/login", auto_error=False)
 
 
 async def get_current_user(
@@ -160,13 +162,13 @@ async def get_current_user(
 ) -> Optional[User]:
     """
     FastAPI dependency that extracts the current user from the JWT token.
-    
+
     This is an OPTIONAL dependency — if no token is provided, it returns None
     instead of raising an error. This allows routes to work both with and
     without authentication.
-    
+
     For routes that REQUIRE authentication, use get_required_user instead.
-    
+
     Usage:
         @router.get("/profile")
         async def profile(user: User = Depends(get_current_user)):
@@ -176,11 +178,11 @@ async def get_current_user(
     """
     if token is None:
         return None
-    
+
     username = verify_token(token)
     if username is None:
         return None
-    
+
     user = db.query(User).filter(User.username == username).first()
     return user
 
@@ -190,10 +192,10 @@ async def get_required_user(
 ) -> User:
     """
     FastAPI dependency that REQUIRES authentication.
-    
+
     Raises a 401 Unauthorized error if no valid token is provided.
     Use this for routes that must be protected.
-    
+
     Usage:
         @router.delete("/plans/{plan_id}")
         async def delete_plan(user: User = Depends(get_required_user)):

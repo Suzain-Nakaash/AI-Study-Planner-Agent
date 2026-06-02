@@ -5,11 +5,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
-import { useAuthStore } from '../store/useAuthStore';
+import { authAPI } from '../api/auth';
 import { useState } from 'react';
+import { toast } from 'sonner';
 
 const signupSchema = z.object({
-  name: z.string().min(2, { message: 'Name must be at least 2 characters' }),
+  username: z.string().min(3, { message: 'Username must be at least 3 characters' }),
   email: z.string().email({ message: 'Invalid email address' }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters' }),
   confirmPassword: z.string()
@@ -22,7 +23,6 @@ type SignupFormValues = z.infer<typeof signupSchema>;
 
 export default function Signup() {
   const navigate = useNavigate();
-  const login = useAuthStore((state) => state.login);
   const [error, setError] = useState('');
 
   const {
@@ -36,13 +36,17 @@ export default function Signup() {
   const onSubmit = async (data: SignupFormValues) => {
     try {
       setError('');
-      // Simulate API call
-      // const user = await authAPI.register(data);
-      const user = { id: '1', name: data.name, email: data.email };
-      login(user);
-      navigate('/dashboard');
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to sign up');
+      // Call the real backend registration endpoint
+      await authAPI.register({
+        username: data.username,
+        email: data.email,
+        password: data.password,
+      });
+      toast.success('Account created! Please log in.');
+      navigate('/login');
+    } catch (err: unknown) {
+      const error = err as { response?: { data?: { detail?: string } } };
+      setError(error.response?.data?.detail || 'Failed to sign up. Try a different username.');
     }
   };
 
@@ -61,15 +65,15 @@ export default function Signup() {
           </div>
         )}
         <div className="space-y-2">
-          <Label htmlFor="name">Full Name</Label>
-          <Input id="name" placeholder="John Doe" {...register('name')} />
-          {errors.name && (
-            <p className="text-sm text-destructive">{errors.name.message}</p>
+          <Label htmlFor="username">Username</Label>
+          <Input id="username" placeholder="john_doe" {...register('username')} />
+          {errors.username && (
+            <p className="text-sm text-destructive">{errors.username.message}</p>
           )}
         </div>
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
-          <Input id="email" type="email" placeholder="m@example.com" {...register('email')} />
+          <Input id="email" type="email" placeholder="john@example.com" {...register('email')} />
           {errors.email && (
             <p className="text-sm text-destructive">{errors.email.message}</p>
           )}

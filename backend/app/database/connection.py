@@ -80,12 +80,12 @@ Base = declarative_base()
 def get_db() -> Generator[Session, None, None]:
     """
     FastAPI dependency that provides a database session.
-    
+
     This is a generator function that:
     1. Creates a new session for each request
     2. Yields it to the route handler
     3. Closes it after the request completes (even on errors)
-    
+
     Usage:
         @app.get("/items")
         def get_items(db: Session = Depends(get_db)):

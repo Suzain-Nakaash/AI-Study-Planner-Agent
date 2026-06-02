@@ -30,7 +30,7 @@ from typing import Optional
 class ColoredFormatter(logging.Formatter):
     """
     A log formatter that adds colors to console output.
-    
+
     Colors make it much easier to scan logs visually:
     - DEBUG:    Cyan     (low-priority diagnostic info)
     - INFO:     Green    (normal operation messages)
@@ -62,15 +62,15 @@ class ColoredFormatter(logging.Formatter):
 def get_logger(name: str, level: Optional[str] = None) -> logging.Logger:
     """
     Create and configure a logger instance.
-    
+
     Args:
         name: Usually __name__ — identifies which module is logging.
         level: Override log level (DEBUG, INFO, WARNING, ERROR, CRITICAL).
                Defaults to DEBUG for development.
-    
+
     Returns:
         A configured logging.Logger instance.
-    
+
     Example:
         logger = get_logger(__name__)
         logger.info("Server started on port 8000")

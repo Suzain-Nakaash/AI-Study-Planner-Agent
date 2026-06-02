@@ -56,11 +56,11 @@ settings = get_settings()
 async def lifespan(app: FastAPI) -> AsyncGenerator:
     """
     Application lifespan handler.
-    
+
     This runs code at startup and shutdown:
     - STARTUP:  Create database tables if they don't exist
     - SHUTDOWN: Clean up resources
-    
+
     Using the 'lifespan' pattern (FastAPI 0.95+) instead of the
     deprecated @app.on_event("startup") decorator.
     """
@@ -150,7 +150,7 @@ logger.info("📡 All API routes registered")
 async def health_check():
     """
     Root endpoint — confirms the API is up and running.
-    
+
     Returns:
         Application status, name, and version.
     """
@@ -190,12 +190,12 @@ active_connections: list[WebSocket] = []
 async def websocket_progress(websocket: WebSocket, plan_id: int):
     """
     WebSocket endpoint for real-time progress updates.
-    
+
     Clients can connect to receive live updates when:
     - Progress is logged for a plan
     - AI insights are generated
     - Schedule is regenerated
-    
+
     Usage (JavaScript):
         const ws = new WebSocket("ws://localhost:8000/ws/progress/1");
         ws.onmessage = (event) => {
@@ -211,7 +211,7 @@ async def websocket_progress(websocket: WebSocket, plan_id: int):
         while True:
             # Wait for messages from the client
             data = await websocket.receive_text()
-            
+
             # Echo back with plan context
             await websocket.send_json({
                 "type": "ack",
@@ -226,7 +226,7 @@ async def websocket_progress(websocket: WebSocket, plan_id: int):
 async def broadcast_progress_update(plan_id: int, data: dict):
     """
     Broadcast a progress update to all connected WebSocket clients.
-    
+
     This function can be called from any service when progress changes.
     """
     for connection in active_connections:

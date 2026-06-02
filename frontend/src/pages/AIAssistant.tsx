@@ -1,11 +1,15 @@
 import { useState, useRef, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
-import { Avatar, AvatarFallback, AvatarImage } from '../components/ui/avatar';
-import { Send, Bot, User, Sparkles } from 'lucide-react';
+import { Avatar, AvatarFallback } from '../components/ui/avatar';
+import { Send, Bot, User, Sparkles, Loader2 } from 'lucide-react';
 import { useAuthStore } from '../store/useAuthStore';
+import { studyPlansAPI, StudyPlanBackend } from '../api/studyPlans';
+import { aiAPI } from '../api/ai';
 import { ChatMessage } from '../types';
+import { toast } from 'sonner';
 
 export default function AIAssistant() {
   const { user } = useAuthStore();
@@ -13,13 +17,20 @@ export default function AIAssistant() {
     {
       id: '1',
       role: 'assistant',
-      content: "Hello! I'm your AI Study Assistant. How can I help you today?",
+      content: "Hello! I'm your AI Study Assistant. I can analyze your study plans and give you insights. Try asking:\n\n• \"Analyze my progress\"\n• \"What are my weak subjects?\"\n• \"Give me study tips\"",
       timestamp: new Date().toISOString(),
     }
   ]);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Fetch plans for context
+  const { data } = useQuery({
+    queryKey: ['studyPlans'],
+    queryFn: studyPlansAPI.getAll,
+  });
+  const plans: StudyPlanBackend[] = data?.plans || [];
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -41,43 +52,98 @@ export default function AIAssistant() {
     };
 
     setMessages(prev => [...prev, userMsg]);
+    const question = input;
     setInput('');
     setIsTyping(true);
 
-    // Simulate API delay
-    setTimeout(() => {
+    try {
+      if (plans.length === 0) {
+        // No plans to analyze
+        const aiMsg: ChatMessage = {
+          id: (Date.now() + 1).toString(),
+          role: 'assistant',
+          content: "You don't have any study plans yet! Go to **Study Plans → Generate New Plan** to create one, then I can analyze your progress and give personalized insights.",
+          timestamp: new Date().toISOString(),
+        };
+        setMessages(prev => [...prev, aiMsg]);
+      } else {
+        // Generate real AI insights for the first plan
+        const planId = plans[0].id;
+        const insights = await aiAPI.generateInsights(planId);
+        
+        // Build a rich response from the AI insights
+        const parts: string[] = [];
+        
+        if (insights.content) {
+          parts.push(`📊 **Analysis for "${plans[0].exam_name}":**\n${insights.content}`);
+        }
+        
+        if (insights.weak_subjects && insights.weak_subjects.length > 0) {
+          parts.push(`\n⚠️ **Weak Subjects:** ${insights.weak_subjects.join(', ')}`);
+        }
+
+        if (insights.recommendations && insights.recommendations.length > 0) {
+          parts.push(`\n💡 **Recommendations:**\n${insights.recommendations.map(r => `• ${r}`).join('\n')}`);
+        }
+
+        if (insights.study_tips && insights.study_tips.length > 0) {
+          parts.push(`\n📝 **Study Tips:**\n${insights.study_tips.map(t => `• ${t}`).join('\n')}`);
+        }
+
+        if (insights.progress_snapshot !== null && insights.progress_snapshot !== undefined) {
+          parts.push(`\n📈 **Current Progress:** ${insights.progress_snapshot}%`);
+        }
+
+        const aiMsg: ChatMessage = {
+          id: (Date.now() + 1).toString(),
+          role: 'assistant',
+          content: parts.join('\n') || "I analyzed your plan but couldn't generate detailed insights. Try again in a moment.",
+          timestamp: new Date().toISOString(),
+        };
+        setMessages(prev => [...prev, aiMsg]);
+      }
+    } catch (err: any) {
       const aiMsg: ChatMessage = {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
-        content: "I've analyzed your study schedule. You're making great progress! To improve further, I suggest dedicating 30 more minutes to Networking concepts.",
+        content: "Sorry, I couldn't generate insights right now. Make sure the backend is running and your OpenAI API key is configured.",
         timestamp: new Date().toISOString(),
       };
       setMessages(prev => [...prev, aiMsg]);
+      toast.error('Failed to generate AI insights');
+    } finally {
       setIsTyping(false);
-    }, 1500);
+    }
   };
 
   return (
     <div className="flex flex-col h-[calc(100vh-8rem)] space-y-4">
       <div>
         <h2 className="text-3xl font-bold tracking-tight">AI Assistant</h2>
-        <p className="text-muted-foreground">Chat with your personalized AI tutor and planner.</p>
+        <p className="text-muted-foreground">
+          Get AI-powered insights on your study plans.
+          {plans.length > 0 && ` Analyzing ${plans.length} plan${plans.length > 1 ? 's' : ''}.`}
+        </p>
       </div>
 
       <div className="flex-1 flex gap-4 overflow-hidden">
-        {/* Sidebar History (Hidden on mobile) */}
+        {/* Sidebar — Plan Selection */}
         <Card className="hidden md:flex w-64 bg-card flex-col">
           <div className="p-4 border-b border-border font-medium flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-primary" />
-            Recent Chats
+            Your Plans
           </div>
           <div className="flex-1 overflow-y-auto p-2 space-y-2">
-            <Button variant="ghost" className="w-full justify-start text-sm h-auto py-3">
-              How to optimize my schedule?
-            </Button>
-            <Button variant="ghost" className="w-full justify-start text-sm h-auto py-3 text-muted-foreground">
-              Explain React Context
-            </Button>
+            {plans.length === 0 ? (
+              <p className="text-sm text-muted-foreground p-2">No plans yet</p>
+            ) : (
+              plans.map(plan => (
+                <Button key={plan.id} variant="ghost" className="w-full justify-start text-sm h-auto py-3">
+                  {plan.exam_name}
+                  <span className="ml-auto text-xs text-muted-foreground">{plan.progress_percentage}%</span>
+                </Button>
+              ))
+            )}
           </div>
         </Card>
 
@@ -95,10 +161,7 @@ export default function AIAssistant() {
                       <Bot className="h-5 w-5 text-primary-foreground" />
                     </div>
                   ) : (
-                    <>
-                      <AvatarImage src={user?.avatar} />
-                      <AvatarFallback><User className="h-5 w-5" /></AvatarFallback>
-                    </>
+                    <AvatarFallback><User className="h-5 w-5" /></AvatarFallback>
                   )}
                 </Avatar>
                 <div className={`flex flex-col max-w-[80%] ${msg.role === 'user' ? 'items-end' : 'items-start'}`}>
@@ -107,7 +170,7 @@ export default function AIAssistant() {
                       ? 'bg-primary text-primary-foreground' 
                       : 'bg-muted text-foreground'
                   }`}>
-                    <p className="text-sm leading-relaxed">{msg.content}</p>
+                    <p className="text-sm leading-relaxed whitespace-pre-line">{msg.content}</p>
                   </div>
                   <span className="text-xs text-muted-foreground mt-1 px-1">
                     {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -123,9 +186,8 @@ export default function AIAssistant() {
                   </div>
                 </Avatar>
                 <div className="bg-muted rounded-2xl px-4 py-3 flex gap-1 items-center">
-                  <div className="w-2 h-2 bg-muted-foreground rounded-full animate-bounce" />
-                  <div className="w-2 h-2 bg-muted-foreground rounded-full animate-bounce [animation-delay:0.2s]" />
-                  <div className="w-2 h-2 bg-muted-foreground rounded-full animate-bounce [animation-delay:0.4s]" />
+                  <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                  <span className="text-sm text-muted-foreground ml-2">Analyzing your plans...</span>
                 </div>
               </div>
             )}
@@ -136,10 +198,10 @@ export default function AIAssistant() {
               <Input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask your AI tutor anything..."
+                placeholder="Ask about your study progress..."
                 className="flex-1 rounded-full px-4"
               />
-              <Button type="submit" size="icon" className="rounded-full shrink-0" disabled={!input.trim()}>
+              <Button type="submit" size="icon" className="rounded-full shrink-0" disabled={!input.trim() || isTyping}>
                 <Send className="h-4 w-4" />
               </Button>
             </form>

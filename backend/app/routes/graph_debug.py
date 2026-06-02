@@ -40,14 +40,14 @@ router = APIRouter(
 async def visualize_graph():
     """
     Get a Mermaid diagram of the LangGraph workflow.
-    
+
     The returned Mermaid string can be rendered as a visual flowchart.
     It shows:
     - All nodes in the graph
     - Normal edges (sequential connections)
     - Conditional edges (decision points)
     - START and END points
-    
+
     To visualize:
     1. Copy the mermaid_diagram string
     2. Go to https://mermaid.live
@@ -73,10 +73,10 @@ async def visualize_graph():
 async def get_state_schema():
     """
     Get the schema of the LangGraph state object.
-    
+
     This shows all the fields in the state, their types,
     and documentation about what each field contains.
-    
+
     This is useful for understanding what data flows through
     the graph and what each node reads/writes.
     """

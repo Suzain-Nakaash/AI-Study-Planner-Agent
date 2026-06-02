@@ -32,22 +32,22 @@ logger = get_logger(__name__)
 async def recovery_schedule_node(state: StudyPlannerState) -> dict:
     """
     Generate an intensive recovery schedule for behind-schedule students.
-    
+
     When a student's progress is below 50%, they need a focused catch-up plan.
     This node creates a recovery schedule that:
-    
+
         1. Prioritizes weak subjects for immediate improvement
         2. Focuses on high-weight/high-probability exam topics
         3. Suggests topics that can be safely deprioritized
         4. Creates shorter, more focused study sessions
         5. Includes daily progress checkpoints
-    
+
     The recovery plan is more intensive than the original schedule
     but realistic about what can be achieved in limited time.
-    
+
     Args:
         state: Graph state with progress analysis data.
-    
+
     Returns:
         Partial state update with recovery plan and adjusted schedule.
     """
@@ -69,8 +69,9 @@ async def recovery_schedule_node(state: StudyPlannerState) -> dict:
 
         # Extract the recovery schedule
         recovery_schedule = recovery_data.get("recovery_schedule", [])
-        
-        logger.info(f"✅ Recovery plan created with {len(recovery_schedule)} entries")
+
+        logger.info(
+            f"✅ Recovery plan created with {len(recovery_schedule)} entries")
         logger.info(f"   Strategy: {recovery_data.get('strategy', 'N/A')}")
         logger.info(f"   Focus areas: {recovery_data.get('focus_areas', [])}")
 

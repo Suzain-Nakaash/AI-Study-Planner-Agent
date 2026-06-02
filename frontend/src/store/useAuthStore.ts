@@ -1,20 +1,37 @@
 import { create } from 'zustand';
-import { User } from '../types';
+
+// User shape matching what we get from the backend + local display needs
+export interface AuthUser {
+  id: number;
+  username: string;
+  email: string;
+  name: string; // derived from username for display
+  study_streak: number;
+  longest_streak: number;
+}
 
 interface AuthState {
-  user: User | null;
+  user: AuthUser | null;
+  token: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (user: User) => void;
+  login: (user: AuthUser, token: string) => void;
   logout: () => void;
   setLoading: (loading: boolean) => void;
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
-  isAuthenticated: false,
+  token: localStorage.getItem('token'),
+  isAuthenticated: !!localStorage.getItem('token'),
   isLoading: true,
-  login: (user) => set({ user, isAuthenticated: true }),
-  logout: () => set({ user: null, isAuthenticated: false }),
+  login: (user, token) => {
+    localStorage.setItem('token', token);
+    set({ user, token, isAuthenticated: true });
+  },
+  logout: () => {
+    localStorage.removeItem('token');
+    set({ user: null, token: null, isAuthenticated: false });
+  },
   setLoading: (loading) => set({ isLoading: loading }),
 }));

@@ -19,7 +19,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     """
     Application settings loaded from environment variables and .env file.
-    
+
     Each field maps directly to an environment variable. Pydantic validates
     types automatically — for example, DEBUG will be converted to a bool.
     """
@@ -54,11 +54,11 @@ class Settings(BaseSettings):
 def get_settings() -> Settings:
     """
     Cached settings loader.
-    
+
     Using @lru_cache ensures the .env file is only read once,
     and the same Settings instance is reused across the entire app.
     This is a common pattern in FastAPI applications.
-    
+
     Returns:
         Settings: The validated application settings.
     """

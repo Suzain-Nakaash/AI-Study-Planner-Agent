@@ -28,13 +28,12 @@ Usage:
     history = memory.get_user_study_history(user_id=1)
 """
 
-from datetime import datetime
 from typing import Optional
 
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 
-from app.models.database_models import StudyPlan, ProgressLog, AIInsight
+from app.models.database_models import StudyPlan, ProgressLog
 from app.utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -43,7 +42,7 @@ logger = get_logger(__name__)
 class MemoryManager:
     """
     Manages persistent memory for the AI Study Planner.
-    
+
     This class provides methods to:
     1. Save and retrieve plan history
     2. Track performance trends over time
@@ -62,7 +61,7 @@ class MemoryManager:
     ) -> None:
         """
         Save a completed workflow's results to persistent memory.
-        
+
         This is called after the LangGraph workflow finishes.
         It stores the AI-generated data for future reference.
         """
@@ -74,7 +73,7 @@ class MemoryManager:
     def get_user_study_history(self, user_id: int) -> dict:
         """
         Get a comprehensive study history for a user.
-        
+
         Returns:
             Dict containing:
             - total_plans: Number of plans created
@@ -106,7 +105,7 @@ class MemoryManager:
             self.db.query(func.count(ProgressLog.id))
             .filter(
                 ProgressLog.plan_id.in_(plan_ids),
-                ProgressLog.completed == True,
+                ProgressLog.completed.is_(True),
             )
             .scalar() or 0
         )
@@ -158,7 +157,8 @@ class MemoryManager:
                 for s in subject_times
             ],
             "historical_weak_subjects": [
-                {"subject": s.subject, "avg_score": round(float(s.avg_score), 1)}
+                {"subject": s.subject, "avg_score": round(
+                    float(s.avg_score), 1)}
                 for s in weak_subjects
             ],
         }
@@ -166,24 +166,25 @@ class MemoryManager:
     def get_performance_trends(self, user_id: int, plan_id: Optional[int] = None) -> dict:
         """
         Get performance trends over time.
-        
+
         Analyzes how the student's performance has changed across
         study sessions, useful for the AI to identify improvement
         or decline patterns.
-        
+
         Returns:
             Dict with daily scores, subject trends, and improvement rate.
         """
         # Build base query
         query = self.db.query(ProgressLog)
-        
+
         if plan_id:
             query = query.filter(ProgressLog.plan_id == plan_id)
         else:
             # Get all plans for the user
             plan_ids = [
-                p.id for p in 
-                self.db.query(StudyPlan.id).filter(StudyPlan.user_id == user_id).all()
+                p.id for p in
+                self.db.query(StudyPlan.id).filter(
+                    StudyPlan.user_id == user_id).all()
             ]
             if not plan_ids:
                 return {"daily_scores": [], "subject_trends": {}, "improvement_rate": 0}
@@ -217,13 +218,13 @@ class MemoryManager:
                 subject_trends[log.subject].append(log.score)
 
         # Calculate improvement rate
-        scored_logs = [l for l in logs if l.score is not None]
+        scored_logs = [log_entry for log_entry in logs if log_entry.score is not None]
         improvement_rate = 0.0
         if len(scored_logs) >= 2:
             first_half = scored_logs[:len(scored_logs) // 2]
             second_half = scored_logs[len(scored_logs) // 2:]
-            first_avg = sum(l.score for l in first_half) / len(first_half)
-            second_avg = sum(l.score for l in second_half) / len(second_half)
+            first_avg = sum(log_entry.score for log_entry in first_half) / len(first_half)
+            second_avg = sum(log_entry.score for log_entry in second_half) / len(second_half)
             improvement_rate = round(second_avg - first_avg, 1)
 
         return {
@@ -242,15 +243,15 @@ class MemoryManager:
     def get_previous_plans_context(self, user_id: int) -> str:
         """
         Build a context string from previous plans for AI prompts.
-        
+
         This allows the AI to reference historical data when making
         new recommendations, creating a more personalized experience.
-        
+
         Returns:
             A formatted string summarizing past study history.
         """
         history = self.get_user_study_history(user_id)
-        
+
         if history["total_plans"] == 0:
             return "This is the student's first study plan. No prior history available."
 
@@ -261,7 +262,8 @@ class MemoryManager:
         ]
 
         if history["most_studied_subjects"]:
-            subjects = ", ".join(s["subject"] for s in history["most_studied_subjects"])
+            subjects = ", ".join(s["subject"]
+                                 for s in history["most_studied_subjects"])
             context_parts.append(f"Most studied subjects: {subjects}.")
 
         if history["historical_weak_subjects"]:

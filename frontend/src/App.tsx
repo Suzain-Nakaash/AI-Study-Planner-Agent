@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useEffect } from 'react';
 import { useThemeStore } from './store/useThemeStore';
 import { useAuthStore } from './store/useAuthStore';
+import { authAPI } from './api/auth';
 import { Toaster } from './components/ui/sonner';
 
 // Layouts
@@ -16,6 +17,7 @@ import Login from './pages/Login';
 import Signup from './pages/Signup';
 import Dashboard from './pages/Dashboard';
 import StudyPlans from './pages/StudyPlans';
+import StudyPlanGenerator from './pages/StudyPlanGenerator';
 import Tasks from './pages/Tasks';
 import Subjects from './pages/Subjects';
 import Analytics from './pages/Analytics';
@@ -48,7 +50,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
 function App() {
   const { theme } = useThemeStore();
-  const { setLoading } = useAuthStore();
+  const { setLoading, login, logout } = useAuthStore();
 
   useEffect(() => {
     // Apply theme
@@ -64,11 +66,34 @@ function App() {
   }, [theme]);
 
   useEffect(() => {
-    // Simulate initial auth check
-    setTimeout(() => {
+    // Verify token with backend on app load
+    const token = localStorage.getItem('token');
+    if (token) {
+      authAPI.me()
+        .then((user) => {
+          login(
+            {
+              id: user.id as unknown as number,
+              username: user.username || user.name,
+              email: user.email,
+              name: user.username || user.name,
+              study_streak: user.study_streak || 0,
+              longest_streak: user.longest_streak || 0,
+            },
+            token
+          );
+        })
+        .catch(() => {
+          // Token is invalid or expired — clear it
+          logout();
+        })
+        .finally(() => {
+          setLoading(false);
+        });
+    } else {
       setLoading(false);
-    }, 500);
-  }, [setLoading]);
+    }
+  }, [login, logout, setLoading]);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -89,6 +114,7 @@ function App() {
           <Route element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/study-plans" element={<StudyPlans />} />
+            <Route path="/study-plans/new" element={<StudyPlanGenerator />} />
             <Route path="/tasks" element={<Tasks />} />
             <Route path="/subjects" element={<Subjects />} />
             <Route path="/analytics" element={<Analytics />} />

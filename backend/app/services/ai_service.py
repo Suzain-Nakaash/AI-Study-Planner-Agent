@@ -34,7 +34,7 @@ settings = get_settings()
 class AIService:
     """
     Async wrapper around the OpenAI API.
-    
+
     This service centralizes all AI interactions so that:
     1. API key management is in one place
     2. Error handling is consistent
@@ -45,7 +45,7 @@ class AIService:
     def __init__(self, model: Optional[str] = None):
         """
         Initialize the AI service.
-        
+
         Args:
             model: Override the default model from settings.
         """
@@ -62,19 +62,19 @@ class AIService:
     ) -> str:
         """
         Generate a text completion from OpenAI.
-        
+
         This is the core method — it sends a prompt to the AI and returns
         the text response. All other methods in this class build on this one.
-        
+
         Args:
             user_prompt: The main prompt/question to send.
             system_prompt: Optional system instructions that set the AI's behavior.
             temperature: Creativity level (0=deterministic, 1=creative).
             max_tokens: Maximum response length.
-        
+
         Returns:
             The AI's text response.
-        
+
         Raises:
             Exception: If the OpenAI API call fails.
         """
@@ -86,7 +86,7 @@ class AIService:
 
         try:
             logger.debug(f"Sending prompt to OpenAI ({self.model})...")
-            
+
             # Call the OpenAI API using the modern SDK syntax
             response = await self.client.chat.completions.create(
                 model=self.model,
@@ -97,7 +97,7 @@ class AIService:
 
             # Extract the response text
             result = response.choices[0].message.content
-            
+
             # Log token usage for monitoring costs
             usage = response.usage
             logger.info(
@@ -122,16 +122,16 @@ class AIService:
     ) -> dict:
         """
         Generate a structured JSON response from OpenAI.
-        
+
         Uses OpenAI's JSON mode to ensure the response is valid JSON.
         This is perfect for generating structured data like syllabi and schedules.
-        
+
         Args:
             user_prompt: The prompt (should ask for JSON output).
             system_prompt: System instructions (should mention JSON format).
             temperature: Lower is better for structured output.
             max_tokens: Maximum response length.
-        
+
         Returns:
             Parsed JSON as a Python dict.
         """
@@ -158,7 +158,7 @@ class AIService:
             )
 
             result = response.choices[0].message.content
-            
+
             # Log usage
             usage = response.usage
             logger.info(
@@ -186,12 +186,12 @@ class AIService:
     ) -> dict[str, list[str]]:
         """
         Generate syllabus topics for each subject.
-        
+
         Args:
             exam_name: Name of the exam.
             subjects: List of subject names.
             intensity: Study intensity (affects topic count).
-        
+
         Returns:
             Dict mapping subjects to topic lists.
             Example: {"Math": ["Algebra", "Calculus", ...]}
@@ -227,7 +227,7 @@ Generate topics for ALL subjects listed above."""
             user_prompt=user_prompt,
             system_prompt=system_prompt,
         )
-        
+
         return result.get("syllabus", result)
 
     async def generate_schedule(
@@ -239,7 +239,7 @@ Generate topics for ALL subjects listed above."""
     ) -> list[dict]:
         """
         Generate a day-by-day study schedule.
-        
+
         Takes the syllabus and creates an optimized schedule that:
         - Distributes topics across available days
         - Alternates between subjects for variety
@@ -297,7 +297,7 @@ Return JSON in this format:
     ) -> dict:
         """
         Analyze student performance and generate insights.
-        
+
         The AI examines the student's progress and identifies:
         - Strengths and weaknesses
         - Areas needing more attention
@@ -347,7 +347,7 @@ Provide a comprehensive analysis in JSON format:
     ) -> dict:
         """
         Generate an intensive recovery schedule for struggling students.
-        
+
         Triggered when progress is below 50%. Focuses on:
         - Catching up on weak subjects
         - Prioritizing high-impact topics
@@ -396,7 +396,7 @@ Create an intensive recovery schedule in JSON format:
     ) -> dict:
         """
         Generate a revision strategy for students on track.
-        
+
         Triggered when progress is 50% or above. Focuses on:
         - Consolidating learned material
         - Spaced repetition

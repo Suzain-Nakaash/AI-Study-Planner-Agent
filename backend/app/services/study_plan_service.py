@@ -36,10 +36,10 @@ logger = get_logger(__name__)
 class StudyPlanService:
     """
     Orchestrates study plan operations.
-    
+
     This service connects the FastAPI routes to the LangGraph workflow
     and database, handling the complete lifecycle of a study plan:
-    
+
         1. Create: Run AI workflow → Save to DB
         2. Read: Load from DB → Format for response
         3. Update: Log progress → Recalculate metrics
@@ -49,7 +49,7 @@ class StudyPlanService:
     def __init__(self, db: Session):
         """
         Initialize with a database session.
-        
+
         Args:
             db: SQLAlchemy session (injected by FastAPI).
         """
@@ -65,20 +65,20 @@ class StudyPlanService:
     ) -> StudyPlan:
         """
         Create a new study plan by running the full LangGraph workflow.
-        
+
         Steps:
             1. Run the AI workflow (generate topics → schedule → insights)
             2. Save the generated plan to the database
             3. Save AI insights to the database
             4. Return the complete plan object
-        
+
         Args:
             exam_name: Name of the exam.
             subjects: List of subjects.
             hours_per_day: Daily study hours.
             study_intensity: "low", "medium", or "high".
             user_id: Optional user ID for authenticated users.
-        
+
         Returns:
             The created StudyPlan database object.
         """
@@ -86,7 +86,7 @@ class StudyPlanService:
 
         # ---- Step 1: Run the LangGraph workflow ----
         # This executes the full AI pipeline:
-        # generate_topics → create_schedule → analyze_progress → 
+        # generate_topics → create_schedule → analyze_progress →
         # recovery/revision → generate_insights → adjust_schedule
         result = await run_study_planner_graph(
             exam_name=exam_name,
@@ -126,10 +126,10 @@ class StudyPlanService:
     def get_plan(self, plan_id: int) -> Optional[StudyPlan]:
         """
         Get a study plan by ID.
-        
+
         Args:
             plan_id: The plan's database ID.
-        
+
         Returns:
             StudyPlan object or None if not found.
         """
@@ -138,10 +138,10 @@ class StudyPlanService:
     def get_all_plans(self, user_id: Optional[int] = None) -> list[StudyPlan]:
         """
         Get all study plans, optionally filtered by user.
-        
+
         Args:
             user_id: Optional user filter.
-        
+
         Returns:
             List of StudyPlan objects.
         """
@@ -161,7 +161,7 @@ class StudyPlanService:
     ) -> dict:
         """
         Log study progress for a topic.
-        
+
         This method:
         1. Creates a progress log entry
         2. Updates the plan's completion metrics
@@ -174,7 +174,7 @@ class StudyPlanService:
             raise ValueError(f"Study plan {plan_id} not found")
 
         # Create progress log
-        log = crud.create_progress_log(
+        crud.create_progress_log(
             db=self.db,
             plan_id=plan_id,
             subject=subject,
@@ -206,7 +206,7 @@ class StudyPlanService:
     async def generate_insights(self, plan_id: int) -> dict:
         """
         Generate fresh AI insights for an existing plan.
-        
+
         Runs a partial workflow (just the analysis and insights nodes)
         and saves the results.
         """
@@ -230,7 +230,7 @@ class StudyPlanService:
         )
 
         # Save insights to database
-        insight = crud.save_ai_insight(
+        crud.save_ai_insight(
             db=self.db,
             plan_id=plan_id,
             insight_type="progress",
@@ -254,7 +254,7 @@ class StudyPlanService:
     async def regenerate_schedule(self, plan_id: int) -> Optional[StudyPlan]:
         """
         Regenerate the study schedule for an existing plan.
-        
+
         Re-runs the full LangGraph workflow with current progress data,
         allowing the AI to create an updated schedule that accounts for
         completed topics and identified weak areas.
@@ -265,7 +265,7 @@ class StudyPlanService:
 
         # Get current progress data
         completed_topics = crud.get_completed_topics(self.db, plan_id)
-        weak_subjects = crud.get_weak_subjects(self.db, plan_id)
+        crud.get_weak_subjects(self.db, plan_id)
 
         # Build subject scores from progress logs
         logs = crud.get_progress_logs(self.db, plan_id)
@@ -313,7 +313,7 @@ class StudyPlanService:
     def delete_plan(self, plan_id: int) -> bool:
         """
         Delete a study plan and all related data.
-        
+
         Returns:
             True if deleted, False if plan not found.
         """
