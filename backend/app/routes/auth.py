@@ -97,14 +97,41 @@ async def register_user(
     )
 
 
+from fastapi import Request, Form
+from typing import Optional
+
+async def get_login_credentials(
+    request: Request,
+    username: Optional[str] = Form(None),
+    password: Optional[str] = Form(None),
+) -> UserLogin:
+    # 1. Check if form parameters are provided (e.g. from Swagger UI Authorize button)
+    if username is not None and password is not None:
+        return UserLogin(username=username, password=password)
+    
+    # 2. Otherwise, fallback to parsing JSON body (from React frontend)
+    try:
+        body = await request.json()
+        u = body.get("username")
+        p = body.get("password")
+        if not u or not p:
+            raise ValueError("Missing username or password in JSON body")
+        return UserLogin(username=u, password=p)
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Credentials must be provided either as Form parameters or JSON body: {str(e)}"
+        )
+
+
 @router.post(
     "/login",
     response_model=TokenResponse,
     summary="Login and get JWT token",
-    description="Authenticate with username and password to receive a JWT access token.",
+    description="Authenticate with username and password to receive a JWT access token. Accepts JSON or Form-encoded data.",
 )
 async def login_user(
-    credentials: UserLogin,
+    credentials: UserLogin = Depends(get_login_credentials),
     db: Session = Depends(get_db),
 ):
     """

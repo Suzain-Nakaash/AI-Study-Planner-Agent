@@ -8,6 +8,7 @@ export interface AuthUser {
   name: string; // derived from username for display
   study_streak: number;
   longest_streak: number;
+  avatar?: string;
 }
 
 interface AuthState {

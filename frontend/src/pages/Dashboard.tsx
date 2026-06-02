@@ -30,9 +30,9 @@ export default function Dashboard() {
   // Build chart data from subjects across all plans
   const subjectProgress: Record<string, { total: number; completed: number }> = {};
   for (const plan of plans) {
-    const topicsPerSubject = plan.syllabus
+    const topicsPerSubject: [string, string[]][] = plan.syllabus
       ? Object.entries(plan.syllabus)
-      : plan.subjects.map(s => [s, [] as string[]]);
+      : plan.subjects.map(s => [s, []]);
     
     for (const [subject, topics] of topicsPerSubject) {
       if (!subjectProgress[subject]) {
